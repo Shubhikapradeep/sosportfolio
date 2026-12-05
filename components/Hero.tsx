@@ -7,6 +7,7 @@ import ProjectSignal from "./ProjectSignal";
 import ProjectActions from "./ProjectActions";
 import ContactForm from "./ContactForm";
 import Link from "next/link";
+import Mindmap from "./Mindmap";
 
 import { projects, domains, thoughtsData, projectKindLabel, type Project, type Domain, type ThoughtArticle } from "./data";
 export type { Project, Domain, ThoughtArticle };
@@ -69,8 +70,21 @@ export default function Hero() {
   const [focusedIndex, setFocusedIndex] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const projectDialogRef = useDialog(activeProject !== null, () => setActiveProject(null));
+  const domainOpenerRef = useRef<HTMLElement | null>(null);
   const domainDialogRef = useDialog(activeDomain !== null, () => setActiveDomain(null));
   const thoughtDialogRef = useDialog(activeThought !== null, () => setActiveThought(null));
+
+  // While the deep-dive is open the page behind it must not scroll; on close, focus returns to the node that opened it
+  // (Safari doesn't focus buttons on click, so the opener is tracked explicitly).
+  useEffect(() => {
+    if (activeDomain) {
+      const previous = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = previous; };
+    }
+    domainOpenerRef.current?.focus();
+    domainOpenerRef.current = null;
+  }, [activeDomain]);
 
   const handleScroll = (e: UIEvent<HTMLDivElement>) => {
     const container = e.currentTarget;
@@ -138,7 +152,7 @@ export default function Hero() {
           </motion.div>
 
           <motion.img
-            src="/character.png"
+            src="/character.webp"
             alt="Illustration of Shubhika seen from behind, sitting at the end of a concrete ledge"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, y: [0, -10, 0], rotate: [-0.3, 0.3, -0.3] }}
@@ -278,7 +292,7 @@ export default function Hero() {
             transition={{ duration: 1, ease: "easeOut" }}
             className="mt-16 max-w-3xl md:mt-24"
           >
-            <p className="text-[10px] uppercase tracking-[.3em] text-[#b8ccca]/60">QuNAD Lab · PES University · Nov 2024 – May 2026</p>
+            <p className="text-[10px] uppercase tracking-[.3em] text-[#b8ccca]/60">QuaNaD Lab · PES University · Nov 2024 – May 2026</p>
             <h3 className="mt-5 font-serif text-[clamp(2.25rem,5.5vw,4.25rem)] leading-[1] tracking-[-.03em] text-[#f4f7f6]">
               do neural networks learn <span className="italic text-white">topology</span>, or the dataset?
             </h3>
@@ -305,110 +319,16 @@ export default function Hero() {
       <section id="interests" className="relative z-20 flex min-h-screen flex-col justify-center bg-[#051822]/30 px-5 py-24  sm:px-8 md:px-12 lg:px-[7vw]">
         <SectionHeading index="04" eyebrow="drifting signals" title="things i think about." />
         
-        {/* Mobile Fallback */}
-        <div className="mt-16 flex flex-col items-center gap-8 md:hidden">
-          {domains.map((domain, i) => (
-            <DomainSignal 
-              key={domain.id} 
-              domain={domain} 
-              isAnchor={i === 0} 
-              onClick={() => setActiveDomain(domain)} 
-              delay={i * 1.5} 
-              yOffset={0}
-              onMouseEnter={() => setHoveredDomain(domain.id)}
-              onMouseLeave={() => setHoveredDomain(null)}
-              isFaded={hoveredDomain !== null && hoveredDomain !== domain.id}
-            />
-          ))}
-        </div>
-
-        {/* Desktop Mindmap */}
-        <div className="relative hidden md:block mt-24 w-full max-w-5xl h-[550px] mx-auto">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full pointer-events-none">
-            {/* Center is 50,50. Nodes are at their left/top percentages. */}
-            <path 
-              d="M 50 50 Q 40 30 25 25" 
-              className={`fill-none transition-all duration-700 ${hoveredDomain === 'human' ? 'stroke-[#e0e8e6] stroke-[4px] drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'stroke-white/20 stroke-[2px]'}`}
-              vectorEffect="non-scaling-stroke"
-            />
-            <path 
-              d="M 50 50 Q 60 30 75 20" 
-              className={`fill-none transition-all duration-700 ${hoveredDomain === 'systems' ? 'stroke-[#e0e8e6] stroke-[4px] drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'stroke-white/20 stroke-[2px]'}`}
-              vectorEffect="non-scaling-stroke"
-            />
-            <path 
-              d="M 50 50 Q 40 60 20 75" 
-              className={`fill-none transition-all duration-700 ${hoveredDomain === 'product' ? 'stroke-[#e0e8e6] stroke-[4px] drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'stroke-white/20 stroke-[2px]'}`}
-              vectorEffect="non-scaling-stroke"
-            />
-            <path 
-              d="M 50 50 Q 60 65 85 70" 
-              className={`fill-none transition-all duration-700 ${hoveredDomain === 'research' ? 'stroke-[#e0e8e6] stroke-[4px] drop-shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'stroke-white/20 stroke-[2px]'}`}
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          {/* AI (Center) */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-            <DomainSignal 
-              domain={domains[0]} 
-              isAnchor 
-              onClick={() => setActiveDomain(domains[0])} 
-              delay={0} yOffset={0} 
-              onMouseEnter={() => setHoveredDomain(domains[0].id)}
-              onMouseLeave={() => setHoveredDomain(null)}
-              isFaded={hoveredDomain !== null && hoveredDomain !== domains[0].id}
-            />
-          </div>
-
-          {/* Human (Top Left) */}
-          <div className="absolute left-[25%] top-[25%] -translate-x-1/2 -translate-y-1/2 z-10">
-            <DomainSignal 
-              domain={domains[1]} 
-              onClick={() => setActiveDomain(domains[1])} 
-              delay={1.5} yOffset={0}
-              onMouseEnter={() => setHoveredDomain(domains[1].id)}
-              onMouseLeave={() => setHoveredDomain(null)}
-              isFaded={hoveredDomain !== null && hoveredDomain !== domains[1].id && hoveredDomain !== domains[0].id}
-            />
-          </div>
-
-          {/* Systems (Top Right) */}
-          <div className="absolute left-[75%] top-[20%] -translate-x-1/2 -translate-y-1/2 z-10">
-            <DomainSignal 
-              domain={domains[2]} 
-              onClick={() => setActiveDomain(domains[2])} 
-              delay={2.8} yOffset={0}
-              onMouseEnter={() => setHoveredDomain(domains[2].id)}
-              onMouseLeave={() => setHoveredDomain(null)}
-              isFaded={hoveredDomain !== null && hoveredDomain !== domains[2].id && hoveredDomain !== domains[0].id}
-            />
-          </div>
-
-          {/* Product (Bottom Left) */}
-          <div className="absolute left-[20%] top-[75%] -translate-x-1/2 -translate-y-1/2 z-10">
-            <DomainSignal 
-              domain={domains[3]} 
-              onClick={() => setActiveDomain(domains[3])} 
-              delay={4.1} yOffset={0}
-              onMouseEnter={() => setHoveredDomain(domains[3].id)}
-              onMouseLeave={() => setHoveredDomain(null)}
-              isFaded={hoveredDomain !== null && hoveredDomain !== domains[3].id && hoveredDomain !== domains[0].id}
-            />
-          </div>
-
-          {/* Research (Bottom Right) — 78% below lg keeps the unwrapped label inside tablet viewports */}
-          <div className="absolute left-[78%] top-[70%] -translate-x-1/2 -translate-y-1/2 z-10 lg:left-[85%]">
-            <DomainSignal 
-              domain={domains[4]} 
-              onClick={() => setActiveDomain(domains[4])} 
-              delay={5.5} yOffset={0}
-              onMouseEnter={() => setHoveredDomain(domains[4].id)}
-              onMouseLeave={() => setHoveredDomain(null)}
-              isFaded={hoveredDomain !== null && hoveredDomain !== domains[4].id && hoveredDomain !== domains[0].id}
-            />
-          </div>
-        </div>
+        <Mindmap
+          domains={domains}
+          activeId={activeDomain?.id ?? null}
+          hoveredId={hoveredDomain}
+          onHover={setHoveredDomain}
+          onSelect={(domain, opener) => {
+            domainOpenerRef.current = opener;
+            setActiveDomain(domain);
+          }}
+        />
 
         <AnimatePresence>
           {activeDomain && (
@@ -416,7 +336,7 @@ export default function Hero() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center px-5 bg-[#020b10]/80 backdrop-blur-md"
+              className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-[#020b10]/80 px-4 py-4 backdrop-blur-md pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
               onClick={() => setActiveDomain(null)}
             >
               <motion.div
@@ -428,38 +348,51 @@ export default function Hero() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="domain-dialog-title"
-                className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#b5cbca]/20 bg-[#061c27] p-8 md:p-12 shadow-2xl"
+                className="relative my-auto w-full max-w-xl overflow-x-hidden rounded-3xl border border-[#b5cbca]/20 bg-[#061c27] px-6 pb-8 pt-5 shadow-2xl sm:px-10 sm:pb-10"
                 onClick={(e) => e.stopPropagation()}
               >
-                <button
-                  type="button"
-                  onClick={() => setActiveDomain(null)}
-                  aria-label="Close"
-                  className="absolute right-6 top-6 text-[#b8ccca]/60 transition-colors hover:text-white"
-                >
-                  <span aria-hidden="true">✕</span>
-                </button>
-                <p className="text-[10px] tracking-[.3em] text-[#b8ccca]/55">DEEP DIVE</p>
-                <h3 id="domain-dialog-title" className="mt-4 font-serif text-3xl text-[#dce7e5] md:text-4xl">{activeDomain.title}</h3>
-                <p className="mt-6 text-sm font-light leading-relaxed tracking-[.05em] text-[#ccd9d7]/80">
+                <div className="flex items-center gap-4">
+                  <span aria-hidden="true" className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#b5cbca]/30 bg-[radial-gradient(circle_at_50%_40%,rgba(220,231,229,.22),rgba(23,56,70,.4))] text-[10px] tabular-nums tracking-[.1em] text-[#dce7e5] shadow-[0_0_14px_rgba(182,208,207,.18)]">
+                    {String(domains.findIndex((d) => d.id === activeDomain.id) + 1).padStart(2, "0")}
+                  </span>
+                  <p className="min-w-0 flex-1 text-[10px] tracking-[.3em] text-[#b8ccca]/60">DEEP DIVE</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveDomain(null)}
+                    aria-label="Close"
+                    className="-mr-2 flex h-11 w-11 flex-none items-center justify-center rounded-full text-[#b8ccca]/70 transition-colors hover:bg-white/[.06] hover:text-white"
+                  >
+                    <span aria-hidden="true">✕</span>
+                  </button>
+                </div>
+
+                <h3 id="domain-dialog-title" className="mt-6 max-w-[18ch] text-balance font-serif text-[32px] leading-[1.08] text-[#dce7e5] sm:text-4xl md:text-[42px] [overflow-wrap:anywhere]">
+                  {activeDomain.title}
+                </h3>
+                {activeDomain.subtitle && (
+                  <p className="mt-3 text-[10px] uppercase leading-relaxed tracking-[.2em] text-[#b8ccca]/55">{activeDomain.subtitle}</p>
+                )}
+                <p className="mt-6 max-w-[56ch] text-[15px] font-light leading-[1.8] tracking-[.02em] text-[#ccd9d7]/85">
                   {activeDomain.description}
                 </p>
-                
-                <div className="mt-10 border-t border-[#b5cbca]/10 pt-8">
-                  <h4 className="text-[10px] uppercase tracking-[.25em] text-[#b8ccca]/50 mb-4">Related Work</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {activeDomain.related.length === 0 && <p className="text-[12px] font-light text-[#b8ccca]/55">No linked work yet.</p>}
-                    {activeDomain.related.map(rel => {
-                      const cls = "rounded-full bg-[#173846]/40 px-3 py-1.5 text-[11px] tracking-wide text-[#ccd9d7]/80";
-                      if (!rel.href) return <span key={rel.label} className={cls}>{rel.label}</span>;
+
+                <div className="mt-8 max-w-[56ch] border-t border-[#b5cbca]/10 pt-6">
+                  <h4 className="mb-4 text-[10px] uppercase tracking-[.25em] text-[#b8ccca]/55">Related Work</h4>
+                  <ul className="flex flex-wrap gap-2.5">
+                    {activeDomain.related.length === 0 && <li className="text-[12px] font-light text-[#b8ccca]/55">No linked work yet.</li>}
+                    {activeDomain.related.map((rel) => {
+                      const cls = "inline-flex min-h-[40px] items-center rounded-full border border-[#b5cbca]/15 bg-[#173846]/40 px-4 py-2 text-[12px] leading-snug tracking-wide text-[#ccd9d7]/85";
+                      if (!rel.href) return <li key={rel.label}><span className={cls}>{rel.label}</span></li>;
                       const external = rel.href.startsWith("http");
                       return (
-                        <a key={rel.label} href={rel.href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={`${cls} transition-colors hover:bg-[#173846]/70 hover:text-white`}>
-                          {rel.label} <span aria-hidden="true">{external ? "↗" : "→"}</span>
-                        </a>
+                        <li key={rel.label}>
+                          <a href={rel.href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={`${cls} gap-2 transition-colors hover:border-white/35 hover:bg-[#173846]/75 hover:text-white`}>
+                            {rel.label} <span aria-hidden="true">{external ? "↗" : "→"}</span>
+                          </a>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
               </motion.div>
             </motion.div>
@@ -471,9 +404,9 @@ export default function Hero() {
         <div className="w-full">
           <SectionHeading index="05" eyebrow="drifting through time" title="experience." />
           <div className="mt-16 ml-auto max-w-2xl rounded-3xl border border-white/5 bg-[#0a141e]/50 p-8 backdrop-blur-md md:mt-24 md:p-12">
-            <TimelineItem year="2026" title="Intern — PESU Research Foundation" detail="navigating real-world engineering." expandedDetail="worked on core systems and learned what it takes to ship resilient code at scale." />
-            <TimelineItem year="2024 – 2026" title="Research — QuNAD Lab, PES University" detail="exploring what ML models actually understand." expandedDetail="studied whether neural networks learn topological invariants or dataset-specific patterns. Performance degraded on unseen winding numbers and shifted parameters, which points toward disorder and non-Hermitian systems as the next test." href="/research/qunad" linkLabel="read the case study" />
-            <TimelineItem year="2022" title="AI Intern — Mental Wellness Centre" detail="putting AI into real human environments." expandedDetail="built chatbots and workflows that had to function in actual healthcare settings." />
+            <TimelineItem year="2026" title="Research Intern — PESU Research Foundation" detail="adapting an earth-observation model to South India." expandedDetail="as an equal contributor in a two-person team, adapted the Prithvi-EO-2.0 geospatial foundation model with LoRA and built a resumable Sentinel-2 data pipeline on Google Earth Engine." />
+            <TimelineItem year="2024 – 2026" title="Research — QuaNaD Lab, PES University" detail="exploring what ML models actually understand." expandedDetail="studied whether neural networks learn topological invariants or dataset-specific patterns. Performance degraded on unseen winding numbers and shifted parameters, which points toward disorder and non-Hermitian systems as the next test." href="/research/qunad" linkLabel="read the case study" />
+            <TimelineItem year="2024" title="AI Automation Intern — Taskformer (mental wellness centre)" detail="putting AI into real human environments." expandedDetail="built chatbots and workflows that had to function in actual healthcare settings." />
           </div>
         </div>
       </section>
@@ -490,14 +423,14 @@ export default function Hero() {
               n="02"
               role="Section Leader Mentor"
               org="Stanford Code in Place · a subsequent term"
-              body="Reviewed other Section Leaders' work and supported students through the online Connect platform. By my own estimate I connected with more than 100 students there; this is not a formally verified program-wide figure."
+              body="Reviewed other Section Leaders' work and supported students through the online Connect platform. I connected with 100+ students there."
             />
-            <TeachingStep n="03" role="Section Leader" org="Probability for AI (PAI)" body="Selected as a Section Leader." />
+            <TeachingStep n="03" role="Section Leader" org="Probability for AI (PAI)" body="Section Leader, Oct – Dec 2026." />
             <TeachingStep
               n="04"
-              role="Paper contribution"
-              org="SLM vs LLM · AIEP"
-              body="Contributed to an SLM-vs-LLM paper (AIEP). Its title, publication status and the specifics of my contribution are not listed here."
+              role="Research Contributor"
+              org="Code in Place AI Evaluation Project"
+              body="Acknowledged contributor, not an author: one of the teaching assistants who evaluated feedback quality for “Aligning Small Language Models for Programming Feedback” (Koutcheme, Woodrow and Piech, SIGCSE TS 2026, doi:10.1145/3770762.3772539)."
             />
           </ol>
         </div>
@@ -556,9 +489,9 @@ export default function Hero() {
         <div className="w-full">
           <SectionHeading index="08" eyebrow="send a signal" title="contact." />
           <div className="mt-16 flex flex-col gap-6 md:mt-24 md:grid md:grid-cols-2 md:gap-8">
-            <a href="mailto:pradeepshubhika@gmail.com" className="group inline-flex min-w-0 flex-col">
+            <a href="mailto:shubhikaiyer@gmail.com" className="group inline-flex min-w-0 flex-col">
               <span className="text-[10px] uppercase tracking-[.3em] text-[#b8ccca]/60 transition-colors group-hover:text-[#e0e8e6]">Email</span>
-              <span className="mt-2 font-serif text-[clamp(1.5rem,3vw,3rem)] leading-[1.1] text-[#dce7e5] [overflow-wrap:anywhere] transition-colors duration-500 group-hover:text-[#ffffff]">pradeepshubhika@gmail.com</span>
+              <span className="mt-2 font-serif text-[clamp(1.5rem,3vw,3rem)] leading-[1.1] text-[#dce7e5] [overflow-wrap:anywhere] transition-colors duration-500 group-hover:text-[#ffffff]">shubhikaiyer@gmail.com</span>
             </a>
 
             <a href="https://www.linkedin.com/in/shubhika-pradeep/" target="_blank" rel="noopener noreferrer" className="group inline-flex min-w-0 flex-col">
@@ -691,49 +624,6 @@ function Thought({ thought, onClick }: { thought: ThoughtArticle; onClick: () =>
       <p className="text-[11px] md:text-[10px] tracking-[.28em] text-[#b8ccca]/60 md:text-[#b8ccca]/50 transition-colors group-hover:text-[#b8ccca]/80">{thought.date} / NOTE</p>
       <h3 className="mt-6 font-serif text-[28px] leading-[1.1] text-[#dce7e5] transition-colors group-hover:text-white md:text-4xl">{thought.title}</h3>
       <p className="mt-6 md:mt-4 text-[11px] md:text-[10px] uppercase tracking-[.24em] text-[#b8ccca]/80 md:text-[#b8ccca]/60 transition-colors group-hover:text-[#e0e8e6] md:group-hover:underline underline-offset-4">read note →</p>
-    </motion.button>
-  );
-}
-
-function DomainSignal({ 
-  domain, 
-  isAnchor = false, 
-  onClick, 
-  delay, 
-  yOffset,
-  onMouseEnter,
-  onMouseLeave,
-  isFaded 
-}: { 
-  domain: Domain; 
-  isAnchor?: boolean; 
-  onClick: () => void; 
-  delay: number; 
-  yOffset: number;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
-  isFaded: boolean;
-}) {
-  return (
-    <motion.button
-      onClick={onClick}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      animate={{ 
-        y: [yOffset, yOffset - 10, yOffset],
-      }}
-      transition={{ duration: 6 + (delay % 3), repeat: Infinity, ease: "easeInOut", delay: delay * 0.5 }}
-      whileHover={{ scale: 1.05 }}
-      className={`group relative flex flex-col items-center justify-center transition-all duration-700 ${isFaded ? 'opacity-30' : 'opacity-100'} ${isAnchor ? 'px-4 py-6 md:px-6 md:py-6' : 'px-4 py-4'}`}
-    >
-      <span className={`font-serif tracking-wide transition-all duration-500 text-center max-w-[80vw] md:max-w-none md:whitespace-nowrap group-hover:text-white group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.7)] ${isAnchor ? 'text-[#dce7e5] text-[32px] leading-[1.1] md:text-5xl drop-shadow-md' : 'text-[#ccd9d7]/80 text-[22px] leading-[1.2] md:text-2xl drop-shadow-sm'}`}>
-        {domain.title}
-      </span>
-      {domain.subtitle && (
-        <span className="md:absolute md:-bottom-4 mt-2 md:mt-0 opacity-80 md:opacity-0 transition-all duration-500 group-hover:opacity-100 text-[11px] tracking-[.15em] text-[#b8ccca]/80 text-center max-w-[70vw] md:whitespace-nowrap font-light uppercase">
-          {domain.subtitle}
-        </span>
-      )}
     </motion.button>
   );
 }

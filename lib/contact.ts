@@ -1,6 +1,6 @@
 // Contact form rules shared by the browser form and the /api/contact route.
 
-export const CONTACT_EMAIL = "pradeepshubhika@gmail.com";
+export const CONTACT_EMAIL = "shubhikaiyer@gmail.com";
 
 export type ContactFields = { name: string; email: string; subject: string; message: string };
 export type ContactErrors = Partial<Record<keyof ContactFields, string>>;

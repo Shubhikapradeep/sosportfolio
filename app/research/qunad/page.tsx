@@ -5,7 +5,7 @@ import Background from "@/components/Background";
 import { chip, eyebrow, panel } from "@/components/demos/ui";
 
 export const metadata: Metadata = {
-  title: "Machine Learning for Topological Invariants — QuNAD Lab | Shubhika Pradeep",
+  title: "Machine Learning for Topological Invariants — QuaNaD Lab | Shubhika Pradeep",
   description:
     "Research case study: do neural networks learn topological invariants from Hamiltonian representations, or exploit statistical patterns that fail out of distribution?",
 };
@@ -104,7 +104,7 @@ export default function QunadCaseStudy() {
         {/* Title block */}
         <div className="mt-16 max-w-4xl md:mt-24">
           <p className="text-[10px] uppercase tracking-[.42em] text-[#bfd1cf]/70">
-            research case study · QuNAD Lab, PES University · Nov 2024 – May 2026
+            research case study · QuaNaD Lab, PES University · Nov 2024 – May 2026
           </p>
           <h1 className="mt-5 font-serif text-[clamp(2.75rem,7vw,5.75rem)] leading-[.92] tracking-[-.04em] text-[#f4f7f6]">
             Do neural networks learn <span className="italic text-white">topology</span> — or the dataset?

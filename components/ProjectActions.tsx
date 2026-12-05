@@ -20,7 +20,7 @@ export default function ProjectActions({
 
   return (
     <div className={`flex flex-wrap items-center gap-3 ${className}`}>
-      {showDemo &&
+      {showDemo && project.demo.type !== "none" &&
         (project.demo.type === "external" ? (
           <a
             href={projectDemoHref(project)}
