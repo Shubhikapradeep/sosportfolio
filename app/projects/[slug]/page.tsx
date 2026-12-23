@@ -50,7 +50,7 @@ const DEMOS: Record<string, DemoInfo> = {
     Demo: FocusDemo,
     summary: "Unload your tasks, check in with your energy, and let a calm focus state show you one thing at a time — with a load meter that tells you when to step back.",
     disclosure:
-      "This project is still in development. The demo is a browser prototype: cognitive load is a simple heuristic from what you enter (tasks, effort, energy, time focused), there are no sensors, it is not a clinical tool, and everything stays in this tab.",
+      "This project is still in development. The linked repository is the original Python/Tkinter desktop app; the demo here is a separate browser prototype: cognitive load is a simple heuristic from what you enter (tasks, effort, energy, time focused), there are no sensors, it is not a clinical tool, and everything stays in this tab.",
     prototype: {
       works: [
         "Task capture with effort levels, validation and a 12-task cap",
